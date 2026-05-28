@@ -1,0 +1,4 @@
+Drop your real resume here as `resume.pdf`. The Hero "Resume" button links to /resume.pdf.
+
+This placeholder file exists only so you remember to do it before sharing the URL with recruiters.
+You can safely delete this .txt once your real resume.pdf is uploaded.

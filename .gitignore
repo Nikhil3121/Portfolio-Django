@@ -1,0 +1,34 @@
+# Root gitignore — covers both portfolio-frontend and portfolio-backend.
+
+# OS
+.DS_Store
+Thumbs.db
+*.log
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Frontend (Node / Vite)
+portfolio-frontend/node_modules/
+portfolio-frontend/dist/
+portfolio-frontend/.env
+portfolio-frontend/.env.local
+portfolio-frontend/.env.*.local
+
+# Backend (Django)
+portfolio-backend/__pycache__/
+portfolio-backend/**/__pycache__/
+portfolio-backend/*.py[cod]
+portfolio-backend/venv/
+portfolio-backend/env/
+portfolio-backend/.env
+portfolio-backend/.env.*
+!portfolio-backend/.env.example
+portfolio-backend/*.sqlite3
+portfolio-backend/staticfiles/
+portfolio-backend/media/
+portfolio-backend/celerybeat-schedule
+portfolio-backend/celerybeat.pid

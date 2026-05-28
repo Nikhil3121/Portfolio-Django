@@ -1,0 +1,149 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --cyber-cyan: #00D9FF;
+    --cyber-dark: #050510;
+    --cyber-surface: #0A0A1A;
+    --cyber-card: #0D0D20;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; background: var(--cyber-dark); }
+
+  body {
+    background: var(--cyber-dark);
+    color: #E2E8F0;
+    font-family: 'Inter', system-ui, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: rgba(0, 217, 255, 0.25);
+    color: #ffffff;
+  }
+}
+
+@layer components {
+  .glass {
+    background: rgba(13, 13, 32, 0.55);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .glass-card {
+    background: rgba(10, 10, 26, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    transition: border-color 0.25s ease, transform 0.25s ease;
+  }
+
+  .glass-card:hover {
+    border-color: rgba(0, 217, 255, 0.22);
+  }
+
+  .section-container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.6);
+    letter-spacing: 0.04em;
+    transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+
+  .tag:hover {
+    border-color: rgba(0, 217, 255, 0.3);
+    color: rgba(255, 255, 255, 0.85);
+    transform: translateY(-1px);
+  }
+}
+
+@layer utilities {
+  .cursor-none, .cursor-none * { cursor: none !important; }
+  .font-display { font-family: 'Orbitron', sans-serif; }
+  .font-mono    { font-family: 'JetBrains Mono', monospace; }
+}
+
+/* Particles canvas */
+#tsparticles canvas { position: fixed !important; }
+
+/* ============== Aurora — slow gradient blobs ============== */
+.aurora-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.35;
+  will-change: transform;
+}
+
+.aurora-1 {
+  width: 620px; height: 620px;
+  top: -180px; left: -120px;
+  background: radial-gradient(circle, rgba(0,217,255,0.45), transparent 65%);
+  animation: aurora-drift-1 22s ease-in-out infinite alternate;
+}
+
+.aurora-2 {
+  width: 520px; height: 520px;
+  bottom: -100px; right: -120px;
+  background: radial-gradient(circle, rgba(123,47,255,0.32), transparent 65%);
+  animation: aurora-drift-2 26s ease-in-out infinite alternate;
+}
+
+.aurora-3 {
+  width: 380px; height: 380px;
+  top: 40%; left: 60%;
+  background: radial-gradient(circle, rgba(255,45,120,0.18), transparent 65%);
+  animation: aurora-drift-3 30s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-drift-1 {
+  0%   { transform: translate(0,0)         scale(1); }
+  100% { transform: translate(180px, 120px) scale(1.15); }
+}
+@keyframes aurora-drift-2 {
+  0%   { transform: translate(0,0)            scale(1); }
+  100% { transform: translate(-160px, -100px) scale(1.1); }
+}
+@keyframes aurora-drift-3 {
+  0%   { transform: translate(0,0)           scale(1); }
+  100% { transform: translate(-220px, 80px)  scale(1.2); }
+}
+
+/* Premium grain — very subtle, motion-aware */
+.aurora-grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.025;
+  mix-blend-mode: overlay;
+}
+
+/* Reduced-motion users: kill the breathing aurora */
+@media (prefers-reduced-motion: reduce) {
+  .aurora-blob { animation: none !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

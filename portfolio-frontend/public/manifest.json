@@ -1,0 +1,17 @@
+{
+  "name": "Nikhil Kumar — Full Stack Developer",
+  "short_name": "Nikhil.dev",
+  "description": "Nikhil Kumar — Full Stack Developer & MCA Student. Django, React, modern Python.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050510",
+  "theme_color": "#050510",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
