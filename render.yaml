@@ -1,0 +1,55 @@
+# Render Blueprint — deploys the Django backend + a Postgres database.
+#
+# Usage: Render dashboard -> New -> Blueprint -> pick this repo.
+# The frontend is NOT here; it deploys separately to Vercel from
+# portfolio-frontend/ (see DEPLOY.md).
+#
+# After the first deploy you must set CORS_ALLOWED_ORIGINS to the Vercel URL,
+# and set VITE_API_URL on Vercel to this service's URL + /api.
+
+services:
+  - type: web
+    name: portfolio-backend
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: portfolio-backend
+    buildCommand: ./build.sh
+    startCommand: gunicorn portfolio.wsgi:application
+    # No healthCheckPath: production.py sets SECURE_SSL_REDIRECT, so Render's
+    # internal plain-HTTP probe would get a 301 and be marked unhealthy.
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.4"
+      - key: DJANGO_SETTINGS_MODULE
+        value: portfolio.settings.production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: portfolio-db
+          property: connectionString
+      # ALLOWED_HOSTS is derived from RENDER_EXTERNAL_HOSTNAME automatically
+      # (see production.py). Add it here only when attaching a custom domain.
+      #
+      # Comma-separated, no trailing slash. Must include the Vercel production
+      # domain, e.g. https://nikhil-portfolio.vercel.app
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      # Vercel project name — allows its preview deploy URLs through CORS too.
+      - key: VERCEL_PROJECT_SLUG
+        sync: false
+      # Optional — set all three to have build.sh create the admin user.
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+
+databases:
+  - name: portfolio-db
+    plan: free
+    region: oregon
+    databaseName: portfolio
+    user: portfolio

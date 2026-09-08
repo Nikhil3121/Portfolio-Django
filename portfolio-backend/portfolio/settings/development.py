@@ -1,15 +1,32 @@
-from .base import *
+from .base import *  # noqa: F401,F403
 
 DEBUG = True
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', '0.0.0.0']
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+# ---- Database ----------------------------------------------------------
+# Reads DB_* env vars from .env. Defaults to SQLite so a fresh clone still
+# runs with zero setup — flip DB_ENGINE=postgresql in .env to use Postgres.
+_engine = config('DB_ENGINE', default='sqlite3')
+
+if _engine == 'postgresql':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': config('DB_NAME'),
+            'USER': config('DB_USER'),
+            'PASSWORD': config('DB_PASSWORD'),
+            'HOST': config('DB_HOST', default='localhost'),
+            'PORT': config('DB_PORT', default='5432'),
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 CORS_ALLOW_ALL_ORIGINS = True
 

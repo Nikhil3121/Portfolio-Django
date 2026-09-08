@@ -8,6 +8,14 @@ DEBUG = False
 SECRET_KEY = config('SECRET_KEY')
 
 ALLOWED_HOSTS = [h.strip() for h in config('ALLOWED_HOSTS', default='').split(',') if h.strip()]
+
+# Render assigns the service hostname only after the first deploy, so trust it
+# automatically — otherwise the very first boot crashes before you can learn the
+# URL you were supposed to configure.
+_render_host = config('RENDER_EXTERNAL_HOSTNAME', default='')
+if _render_host and _render_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_render_host)
+
 if not ALLOWED_HOSTS:
     raise RuntimeError('ALLOWED_HOSTS env var must be set in production.')
 
@@ -23,6 +31,19 @@ DATABASES = {
 CORS_ALLOWED_ORIGINS = [
     o.strip() for o in config('CORS_ALLOWED_ORIGINS', default='').split(',') if o.strip()
 ]
+
+# Vercel gives every branch and every commit its own preview domain. Listing them
+# is impossible, so match the project's preview subdomains by pattern instead.
+# Set VERCEL_PROJECT_SLUG to the project name, e.g. 'nikhil-portfolio'.
+_vercel_slug = config('VERCEL_PROJECT_SLUG', default='')
+if _vercel_slug:
+    CORS_ALLOWED_ORIGIN_REGEXES = [
+        rf'^https://{_vercel_slug}-[a-z0-9-]+\.vercel\.app$',
+    ]
+
+CSRF_TRUSTED_ORIGINS = list(CORS_ALLOWED_ORIGINS)
+if _render_host:
+    CSRF_TRUSTED_ORIGINS.append(f'https://{_render_host}')
 
 # Use Redis if available, fall back to local memory so the app still boots.
 _redis_url = config('REDIS_URL', default='')

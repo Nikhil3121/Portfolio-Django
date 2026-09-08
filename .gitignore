@@ -32,3 +32,6 @@ portfolio-backend/staticfiles/
 portfolio-backend/media/
 portfolio-backend/celerybeat-schedule
 portfolio-backend/celerybeat.pid
+
+# Claude Code — share launch.json, keep local permissions private
+.claude/settings.local.json
