@@ -1,5 +1,6 @@
 import logging
-from datetime import datetime
+from collections import Counter
+from datetime import datetime, timedelta, timezone
 
 import requests
 from django.conf import settings
@@ -57,10 +58,14 @@ def _build_system_prompt() -> str:
         "- Full Stack Developer and MCA student at GNIOT (2025-2027); BCA from "
         "  the same institution (2022-2025, GPA 7.1/10).\n"
         "- Based in Noida, India.\n"
-        "- One real internship so far: Web Developer at MentortcaTechnology "
-        "  Pvt. Ltd. (Apr-Oct 2024), working with Django and React.\n"
-        "- Primary stack: Python, Django, Django REST Framework, React, "
-        "  Tailwind CSS, PostgreSQL.\n"
+        "- One professional role so far: Web Developer at Mentorica Technology "
+        "  Pvt. Ltd., Gurgaon (Apr-Oct 2024), working with Python, Django, React "
+        "  and SQL. Cut page load times by 50% and lifted user engagement by 20%.\n"
+        "- Primary stack: Python, Django, Django REST Framework, FastAPI, "
+        "  SQLAlchemy 2, React, TypeScript, Tailwind CSS, PostgreSQL.\n"
+        "- Flagship project: RetailOS, a multi-store retail POS/inventory/CRM "
+        "  platform (FastAPI + React 19 + Electron) at github.com/Nikhil3121/RetailOS.\n"
+        "- Certification: MERN Stack Developer.\n"
         "- Open to internships, full-time roles, and freelance work.\n"
         "- Contact: infonik3121@gmail.com  |  github.com/Nikhil3121\n\n"
         "Rules:\n"
@@ -164,7 +169,9 @@ class AIView(APIView):
 # ---------- GitHub stats proxy ----------
 
 GITHUB_USERNAME = 'Nikhil3121'
-GITHUB_CACHE_KEY = f'github:stats:{GITHUB_USERNAME}'
+# v2 — payload shape changed (languages / activity added). Bumping the key
+# stops a cached v1 response from being served to a frontend expecting v2.
+GITHUB_CACHE_KEY = f'github:stats:v2:{GITHUB_USERNAME}'
 GITHUB_CACHE_TTL = 60 * 60  # 1 hour
 
 
@@ -221,5 +228,77 @@ class GitHubStatsView(APIView):
             'following': data.get('following', 0),
             'account_age_years': account_age_years,
         }
+        result.update(self._repo_stats())
+
         cache.set(GITHUB_CACHE_KEY, result, GITHUB_CACHE_TTL)
         return Response(result)
+
+    def _repo_stats(self):
+        """Derive language mix and recent activity from the repo list.
+
+        Degrades to empty values rather than failing the whole response — the
+        profile numbers above are still worth serving on their own.
+        """
+        empty = {
+            'total_stars': 0,
+            'languages': [],
+            'active_last_year': 0,
+            'recent_repos': [],
+        }
+
+        try:
+            resp = requests.get(
+                f'https://api.github.com/users/{GITHUB_USERNAME}/repos',
+                timeout=6,
+                headers={'Accept': 'application/vnd.github+json'},
+                params={'per_page': 100, 'sort': 'pushed', 'type': 'owner'},
+            )
+            resp.raise_for_status()
+            repos = resp.json()
+        except Exception as exc:
+            log.warning('GitHub repo fetch failed: %s', exc)
+            return empty
+
+        if not isinstance(repos, list):
+            return empty
+
+        repos = [r for r in repos if not r.get('fork')]
+        cutoff = datetime.now(timezone.utc) - timedelta(days=365)
+
+        def pushed_at(repo):
+            raw = repo.get('pushed_at')
+            if not raw:
+                return None
+            try:
+                return datetime.fromisoformat(raw.replace('Z', '+00:00'))
+            except ValueError:
+                return None
+
+        counts = Counter(r['language'] for r in repos if r.get('language'))
+        total_classified = sum(counts.values())
+
+        return {
+            'total_stars': sum(r.get('stargazers_count', 0) for r in repos),
+            'languages': [
+                {
+                    'name': name,
+                    'count': count,
+                    'percent': round(count / total_classified * 100),
+                }
+                for name, count in counts.most_common(6)
+            ],
+            'active_last_year': sum(
+                1 for r in repos if (p := pushed_at(r)) and p >= cutoff
+            ),
+            'recent_repos': [
+                {
+                    'name': r.get('name'),
+                    'description': r.get('description') or '',
+                    'language': r.get('language'),
+                    'html_url': r.get('html_url'),
+                    'pushed_at': r.get('pushed_at'),
+                    'stars': r.get('stargazers_count', 0),
+                }
+                for r in repos[:4]
+            ],
+        }

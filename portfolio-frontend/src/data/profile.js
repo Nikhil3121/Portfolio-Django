@@ -18,7 +18,7 @@ export const profile = {
 
   shortBio: [
     "I'm a Master of Computer Applications (MCA) student at GNIOT, Greater Noida, with hands-on experience building production-ready full-stack web apps in Django and React.",
-    "I've shipped a real internship at Mentortca Technology, and I write the kind of backend code that scales — REST APIs, JWT auth, PostgreSQL, and clean DRF viewsets. On the frontend I lean into thoughtful UX with React, Tailwind, and Framer Motion.",
+    "I've shipped a real internship at Mentorica Technology, and I write the kind of backend code that scales — REST APIs, JWT auth, PostgreSQL, and clean DRF viewsets. On the frontend I lean into thoughtful UX with React, Tailwind, and Framer Motion.",
     "When I'm not coding, I'm reading about system design, exploring AI tooling, or polishing the next project on my GitHub.",
   ],
 

@@ -9,10 +9,40 @@
 
 export const fallbackProjects = [
   {
+    id: 'retailos',
+    slug: 'retailos',
+    title: 'RetailOS',
+    subtitle: 'Multi-store retail POS, inventory and CRM platform',
+    description:
+      'A production-grade retail operating system built solo — cashier-first billing with GST tax splits, an offline-first bill queue that replays safely over unreliable Wi-Fi, per-staff sales attribution, and a bulk SMS/WhatsApp/Email campaign engine. FastAPI backend, React 19 + TypeScript desktop client in Electron, and a mobile app.',
+    category: 'ecommerce',
+    tech_stack: [
+      'FastAPI',
+      'SQLAlchemy 2',
+      'Pydantic v2',
+      'Alembic',
+      'PostgreSQL',
+      'React 19',
+      'TypeScript',
+      'Electron',
+      'React Native',
+      'Tailwind CSS',
+      'JWT',
+      'TOTP 2FA',
+      'Docker',
+      'pytest',
+    ],
+    metrics: ['35 API modules', '29 migrations', '93 TSX components', '3 clients'],
+    github_url: 'https://github.com/Nikhil3121/RetailOS',
+    demo_url: '',
+    accent_color: '#4F8CFF',
+    is_featured: true,
+  },
+  {
     id: 'retail-cognitive-os',
     slug: 'retail-cognitive-os',
-    title: 'JR Retail OS',
-    subtitle: 'Retail Cognitive OS — offline-first retail intelligence',
+    title: 'Retail Cognitive OS',
+    subtitle: 'Offline-first retail intelligence — zero AI APIs',
     description:
       'A retail analytics platform that runs its entire intelligence layer locally — no LLM APIs, no cloud inference, no keys. Forecasting, segmentation and anomaly detection are built on scikit-learn, NumPy and SciPy, so a store owner can run it on their own hardware and their data never leaves the building.',
     category: 'ai_ml',

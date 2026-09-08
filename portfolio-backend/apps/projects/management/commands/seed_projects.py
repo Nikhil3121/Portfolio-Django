@@ -16,13 +16,72 @@ from apps.projects.models import Project
 
 PROJECTS = [
     {
+        'slug': 'retailos',
+        'title': 'RetailOS',
+        'subtitle': 'Multi-store retail POS, inventory and CRM platform',
+        'category': 'ecommerce',
+        'accent_color': '#4F8CFF',
+        'is_featured': True,
+        'order': 1,
+        'description': (
+            'A production-grade retail operating system built solo — cashier-first billing with '
+            'GST tax splits, an offline-first bill queue that replays safely over unreliable Wi-Fi, '
+            'per-staff sales attribution, and a bulk SMS/WhatsApp/Email campaign engine. FastAPI '
+            'backend, React 19 + TypeScript desktop client in Electron, and a mobile app.'
+        ),
+        'long_description': (
+            'RetailOS is what a shop actually needs on the counter, rather than a generic admin '
+            'panel: billing is cashier-first, keyboard-driven, and handles GST tax splits and '
+            'credit-due tracking as first-class concerns.\n\n'
+            'The interesting engineering problem is that retail Wi-Fi is unreliable and a till '
+            'cannot stop selling when the network drops. Bills are queued offline and replayed '
+            'idempotently once connectivity returns, so a retry can never double-charge a customer '
+            'or double-decrement stock.\n\n'
+            'Around the till sits the rest of the business: multi-store inventory with stock counts '
+            'and transfers, purchase and supplier management with payables, per-staff salesperson '
+            'attribution feeding commission and performance rollups, loyalty and rewards, coupons '
+            'and price lists, expenses, and an audit log. Admin accounts are protected with TOTP '
+            'two-factor auth. A campaign engine pushes bulk SMS, WhatsApp and email against six '
+            'customer-segmentation presets.\n\n'
+            'The backend is FastAPI with SQLAlchemy 2 and Pydantic v2 on PostgreSQL, fully async, '
+            'with schema evolution managed through Alembic. The desktop client is React 19 and '
+            'TypeScript packaged with Electron; there is a React Native mobile client alongside it.'
+        ),
+        'tech_stack': [
+            'FastAPI', 'SQLAlchemy 2', 'Pydantic v2', 'Alembic', 'PostgreSQL',
+            'React 19', 'TypeScript', 'Electron', 'React Native', 'Tailwind CSS',
+            'JWT', 'TOTP 2FA', 'Docker', 'pytest',
+        ],
+        'metrics': [
+            '35 API modules',
+            '29 migrations',
+            '93 TSX components',
+            '3 clients',
+            'Offline-first billing',
+            'TOTP 2FA',
+        ],
+        'features': [
+            'Cashier-first billing with GST tax splits and credit-due tracking',
+            'Offline-first bill queue with idempotent replay — a retry never double-charges',
+            'Multi-store inventory with stock counts, transfers and reorder intelligence',
+            'Per-staff salesperson attribution driving commission and performance rollups',
+            'Bulk SMS / WhatsApp / Email campaigns across six segmentation presets',
+            'Loyalty, rewards, coupons and price lists',
+            'Purchasing, suppliers, payables and expense tracking',
+            'TOTP two-factor authentication on admin accounts, plus a full audit log',
+            'Electron desktop client and a React Native mobile app on one FastAPI backend',
+        ],
+        'github_url': 'https://github.com/Nikhil3121/RetailOS',
+        'demo_url': '',
+    },
+    {
         'slug': 'retail-cognitive-os',
-        'title': 'JR Retail OS',
-        'subtitle': 'Retail Cognitive OS — offline-first retail intelligence',
+        'title': 'Retail Cognitive OS',
+        'subtitle': 'Offline-first retail intelligence — zero AI APIs',
         'category': 'ai_ml',
         'accent_color': '#00D9FF',
         'is_featured': True,
-        'order': 1,
+        'order': 2,
         'description': (
             'A retail analytics platform that runs its entire intelligence layer locally — '
             'no LLM APIs, no cloud inference, no keys. Forecasting, segmentation and anomaly '
@@ -30,7 +89,7 @@ PROJECTS = [
             'on their own hardware and their data never leaves the building.'
         ),
         'long_description': (
-            'JR Retail OS is a four-surface product built around one Django REST core: a React + Vite '
+            'Retail Cognitive OS is a four-surface product built around one Django REST core: a React + Vite '
             'web console, an Electron desktop shell, an Expo mobile client, and the ASGI backend that '
             'serves them all.\n\n'
             'The defining constraint is that it ships with zero external AI dependencies. Every '
@@ -80,7 +139,7 @@ PROJECTS = [
         'category': 'other',
         'accent_color': '#7B2FFF',
         'is_featured': True,
-        'order': 2,
+        'order': 3,
         'description': (
             'A full hiring platform with the social layer attached — job posting and discovery, '
             'applicant tracking, a professional feed, direct messaging, connections and notifications, '
@@ -127,7 +186,7 @@ PROJECTS = [
         'category': 'ai_ml',
         'accent_color': '#FF2D78',
         'is_featured': True,
-        'order': 3,
+        'order': 4,
         'description': (
             'A floating desktop AI companion that sees your screen, hears your voice and reads your '
             'files — but only what you explicitly permit. Runs against any OpenAI-compatible endpoint, '
@@ -176,7 +235,7 @@ PROJECTS = [
         'category': 'ai_ml',
         'accent_color': '#FFB020',
         'is_featured': True,
-        'order': 4,
+        'order': 5,
         'description': (
             'A first-person arcade shooter played entirely with your hand in front of a webcam. Point '
             'to aim, pinch to fire, fist to reload. Pure Python — every visual is drawn procedurally '
@@ -228,7 +287,7 @@ PROJECTS = [
         'category': 'other',
         'accent_color': '#22D3A7',
         'is_featured': False,
-        'order': 5,
+        'order': 6,
         'description': (
             'A full-stack marketing site for an AI digital-marketing agency, fronted by an '
             '"Ask Diginex" chatbot that answers from an LLM when a key is configured and falls back to '

@@ -1,21 +1,24 @@
 // Real, verifiable work experience only. Add new roles as they happen.
+// Kept in step with the resume PDF at public/resume.pdf — if you change one,
+// change the other.
 
 export const experience = [
   {
-    role: 'Web Developer (Intern)',
-    company: 'Mentortca Technology Pvt. Ltd.',
+    role: 'Web Developer',
+    company: 'Mentorica Technology Pvt. Ltd.',
     duration: 'Apr 2024 — Oct 2024',
-    type: 'Part-time · 6 months',
-    location: 'Noida, India',
+    type: '6 months',
+    location: 'Gurgaon, India',
     description:
-      'Worked on full-stack web applications with Django and React. Focused on REST API development, responsive UI, and backend performance improvements.',
+      'Designed and deployed scalable full-stack web applications with Python, Django, React and SQL — architecting backend logic and database schemas, and building the responsive interfaces on top of them.',
     highlights: [
-      'Built REST endpoints with Django REST Framework and PostgreSQL',
-      'Implemented responsive React components used across the product',
-      'Tightened database queries and reduced page-load times on key views',
-      'Collaborated daily on Git workflow, code review, and feature releases',
+      'Reduced page load times by 50% through performance tuning, refactoring and frontend optimization',
+      'Engineered responsive, user-centric interfaces that lifted user engagement by 20%',
+      'Introduced modern frameworks and best-practice workflows, raising team development efficiency by 25%',
+      'Architected and optimized backend logic and database schemas, strengthening data integrity and query performance',
+      'Collaborated on code reviews and architectural standards to hold the quality bar',
     ],
-    tech: ['Python', 'Django', 'Django REST Framework', 'React', 'PostgreSQL', 'Tailwind CSS', 'Git'],
+    tech: ['Python', 'Django', 'Django REST Framework', 'React', 'SQL', 'PostgreSQL', 'Git'],
   },
 ]
 

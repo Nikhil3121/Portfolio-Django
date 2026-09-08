@@ -21,10 +21,10 @@ const INITIAL_MESSAGES = [
 function getLocalResponse(message) {
   const m = message.toLowerCase()
   if (m.includes('skill') || m.includes('tech') || m.includes('stack')) {
-    return `${profile.shortName} works mainly with Python/Django on the backend and React/Tailwind on the frontend, with PostgreSQL for data. He's an MCA student in ${profile.location} actively shipping projects.`
+    return `${profile.shortName} works mainly with Python on the backend — Django/DRF and FastAPI with SQLAlchemy 2 — and React/TypeScript with Tailwind on the frontend, on PostgreSQL. He's an MCA student in ${profile.location} actively shipping projects.`
   }
   if (m.includes('experience') || m.includes('intern') || m.includes('work') || m.includes('job')) {
-    return `${profile.shortName} interned as a Web Developer at MentortcaTechnology Pvt. Ltd. (Apr–Oct 2024), building Django + React applications.`
+    return `${profile.shortName} worked as a Web Developer at Mentorica Technology Pvt. Ltd. in Gurgaon (Apr–Oct 2024), building Django + React applications — cutting page load times by 50% and lifting user engagement by 20%.`
   }
   if (m.includes('hire') || m.includes('available') || m.includes('open')) {
     return profile.available
