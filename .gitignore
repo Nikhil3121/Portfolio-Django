@@ -14,6 +14,7 @@ Thumbs.db
 # Frontend (Node / Vite)
 portfolio-frontend/node_modules/
 portfolio-frontend/dist/
+portfolio-frontend/portfolio-upload.zip
 portfolio-frontend/.env
 portfolio-frontend/.env.local
 portfolio-frontend/.env.*.local

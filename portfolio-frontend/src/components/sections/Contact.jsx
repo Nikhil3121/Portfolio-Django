@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 import { profile } from '../../data/profile'
-import { contactApi } from '../../utils/api'
 import { GitHubIcon, LinkedInIcon, MailIcon } from '../common/SocialIcons'
 import SectionHeader from '../common/SectionHeader'
 
@@ -33,19 +32,59 @@ const INFO = [
   },
 ]
 
+// "botcheck" is a honeypot: hidden from people, filled in by spam bots.
+const EMPTY_FORM = { name: '', email: '', subject: '', message: '', botcheck: '' }
+
+// Sends straight from the browser to Web3Forms, which emails it to me.
+// No backend of my own is involved.
+async function sendViaWeb3Forms(form) {
+  const res = await fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      access_key: profile.contactFormKey,
+      from_name: 'Portfolio contact form',
+      subject: `Portfolio: ${form.subject}`,
+      name: form.name,
+      email: form.email,
+      message: `${form.subject}\n\n${form.message}`,
+      botcheck: form.botcheck,
+    }),
+  })
+  const body = await res.json().catch(() => null)
+  if (!res.ok || !body?.success) {
+    throw new Error(body?.message || `HTTP ${res.status}`)
+  }
+}
+
+// Fallback while no form key is set: hand the message to the visitor's own
+// email app, already addressed and filled in.
+function openMailDraft(form) {
+  const subject = encodeURIComponent(form.subject)
+  const body = encodeURIComponent(`${form.message}\n\n${form.name}\n${form.email}`)
+  window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`
+}
+
 export default function Contact() {
-  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' })
+  const [form, setForm] = useState(EMPTY_FORM)
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (form.botcheck) return
+
+    if (!profile.contactFormKey) {
+      openMailDraft(form)
+      return
+    }
+
     setLoading(true)
     try {
-      await contactApi.send(form)
-      toast.success("Thanks — I'll get back to you within 24 hours.")
-      setForm({ name: '', email: '', subject: '', message: '' })
+      await sendViaWeb3Forms(form)
+      toast.success("Thanks, got it. I'll reply within a day.")
+      setForm(EMPTY_FORM)
     } catch {
-      toast.error('Failed to send. Please email me directly at ' + profile.email)
+      toast.error(`Couldn't send that. Please email me at ${profile.email}`, { duration: 8000 })
     } finally {
       setLoading(false)
     }
@@ -126,6 +165,16 @@ export default function Contact() {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="glass-card rounded-xl p-6 space-y-4"
           >
+            <input
+              type="text"
+              name="botcheck"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={form.botcheck}
+              onChange={(e) => setForm({ ...form, botcheck: e.target.value })}
+              className="hidden"
+            />
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[10px] font-mono text-white/35 tracking-[0.2em] mb-1.5 uppercase">

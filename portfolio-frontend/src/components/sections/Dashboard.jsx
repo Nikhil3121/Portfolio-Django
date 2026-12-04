@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import CountUp from 'react-countup'
 import { profile } from '../../data/profile'
-import { githubApi } from '../../utils/api'
+import { fetchGitHubStats } from '../../utils/github'
 import { GitHubIcon } from '../common/SocialIcons'
 import SectionHeader from '../common/SectionHeader'
 
@@ -73,12 +73,13 @@ export default function Dashboard() {
   const [error, setError] = useState(false)
 
   useEffect(() => {
-    let cancelled = false
-    githubApi
-      .getStats()
-      .then(({ data }) => !cancelled && setStats(data))
-      .catch(() => !cancelled && setError(true))
-    return () => { cancelled = true }
+    const controller = new AbortController()
+    fetchGitHubStats(controller.signal)
+      .then(setStats)
+      .catch((err) => {
+        if (err.name !== 'AbortError') setError(true)
+      })
+    return () => controller.abort()
   }, [])
 
   const loading = !stats && !error
@@ -94,8 +95,8 @@ export default function Dashboard() {
           accent="snapshot"
           description={
             error
-              ? 'Live stats are temporarily unavailable. Visit my GitHub profile directly for the latest.'
-              : 'Live data from my real GitHub profile. Updates hourly.'
+              ? 'Most of my public work lives on GitHub.'
+              : 'Pulled live from my GitHub profile.'
           }
         />
 

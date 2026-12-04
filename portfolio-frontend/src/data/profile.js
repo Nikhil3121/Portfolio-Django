@@ -1,20 +1,19 @@
 // Single source of truth for personal identity.
-// Every component and the backend AI system prompt reads from here.
+// Every component reads from here.
 // To rebrand the portfolio, edit only this file.
 
 export const profile = {
   fullName: 'Nikhil Kumar',
   shortName: 'Nikhil',
-  handle: 'nikhil.dev',
-  title: 'Full Stack Developer',
-  subtitle: 'MCA Student · Django & React',
+  handle: 'cookedbynikhil.com',
+  title: 'Software Developer',
+  subtitle: 'MCA student at GNIOT',
   location: 'Noida, India',
   email: 'infonik3121@gmail.com',
   available: true,
-  availabilityText: 'Open to internships, full-time and freelance opportunities',
+  availabilityText: 'Full-time roles, internships and freelance projects.',
 
-  tagline:
-    "I build full-stack web applications with Django, React, and modern Python. Focused on clean architecture, real APIs, and shipping work that actually runs in production.",
+  tagline: 'I build the software a business runs on.',
 
   shortBio: [
     "I'm a Master of Computer Applications (MCA) student at GNIOT, Greater Noida, with hands-on experience building production-ready full-stack web apps in Django and React.",
@@ -40,11 +39,17 @@ export const profile = {
 
   resumeUrl: '/resume.pdf',
 
-  // Used by AI assistant + meta tags
+  // Contact form delivery via Web3Forms (free, no server code).
+  // Get a key at https://web3forms.com: enter your email and they mail it to
+  // you. Paste it here. It is meant to be public, so it's safe in this file.
+  // While empty, the form opens the visitor's email app pre-filled instead.
+  contactFormKey: '',
+
+  // Used for the browser tab and meta tags
   seo: {
-    title: 'Nikhil Kumar — Full Stack Developer',
+    title: 'Nikhil Kumar · I build the software a business runs on',
     description:
-      'Nikhil Kumar is a Full Stack Developer and MCA student based in Noida, India. Building production-grade applications with Django, React, and modern Python.',
+      'Nikhil Kumar builds billing systems, retail analytics, business websites and privacy-first AI tools. Software developer and MCA student in Noida, India.',
     keywords: [
       'Nikhil Kumar',
       'Full Stack Developer',
@@ -55,7 +60,11 @@ export const profile = {
       'MCA',
     ],
     ogImage: '/og-image.svg',
-    siteUrl: 'https://nikhil-portfolio.vercel.app',
+    // The live address, no trailing slash, e.g. 'https://nikhilkumar.dev'.
+    // Link previews, the Google data block, sitemap.xml and robots.txt are
+    // all generated from this at build time (see vite.config.js). Leave it
+    // empty until the domain is decided; those tags are skipped meanwhile.
+    siteUrl: 'https://cookedbynikhil.com',
   },
 }
 

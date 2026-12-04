@@ -1,122 +1,104 @@
-# Deploying the portfolio to Render
+# Putting the site on Hostinger
 
-One blueprint deploys all three services: the React static site, the Django API,
-and Postgres. All free.
+The site is a plain static build: HTML, CSS, JavaScript and images. There's
+no server code to run, so any Hostinger web hosting plan can serve it.
+
+- Contact form messages go through [Web3Forms](https://web3forms.com), which
+  emails them to you.
+- GitHub numbers are loaded from GitHub's public API in the visitor's browser.
+- `.htaccess` is a small settings file for Hostinger's web server: HTTPS,
+  page addresses like `/projects/retailos`, and caching. It's not code, and
+  you don't need to edit it.
 
 ---
 
-## 1. Push
+## Before the first deploy
+
+Open `portfolio-frontend/src/data/profile.js` and check two values:
+
+1. **`siteUrl`** is the final address, without a slash at the end. It's set
+   to `https://cookedbynikhil.com`. Link previews (LinkedIn, WhatsApp),
+   the sitemap and the Google data block are all built from it.
+2. **`contactFormKey`** is your Web3Forms key:
+   - Go to <https://web3forms.com>.
+   - Enter the email that should receive messages.
+   - They email you an access key. Paste it in.
+
+   Until a key is set, the Send button opens the visitor's own email app with
+   the message already filled in, so the form still works.
+
+## Option A: deploy from GitHub (Web app)
+
+Hostinger builds the site from this repo and rebuilds it on every push to
+`main`.
+
+1. **Websites → Create site → Web app**, choose **Import from GitHub**,
+   connect your GitHub account and pick `Nikhil3121/Portfolio-Django`,
+   branch `main`.
+2. Build settings:
+
+   | Field            | Value                |
+   |------------------|----------------------|
+   | Framework        | Vite                 |
+   | Root directory   | `portfolio-frontend` |
+   | Install command  | `npm install`        |
+   | Build command    | `npm run build`      |
+   | Output directory | `dist`               |
+   | Node version     | 18 or newer          |
+
+   The root directory matters: the site lives in `portfolio-frontend/`, not
+   at the top of the repo. With the wrong root or output folder Hostinger
+   publishes an empty site.
+3. Connect the domain `cookedbynikhil.com` to the web app and make sure SSL
+   is on.
+
+To update the site later, push to `main`. Then run the checks under
+"Check it" below.
+
+## Option B: upload a zip
+
+### Build the upload file
 
 ```bash
-git push origin main
+cd portfolio-frontend
+npm install        # first time only
+npm run package
 ```
 
-## 2. Create the blueprint
+This creates `portfolio-frontend/portfolio-upload.zip` with everything the
+server needs, including the hidden `.htaccess` file.
 
-<https://dashboard.render.com> → **New** → **Blueprint** → pick
-`Nikhil3121/Portfolio-Django` → **Connect**.
+### Upload it (hPanel)
 
-Render reads `render.yaml` and prompts for these:
+1. **Websites → Add website**, then pick the domain or subdomain for the
+   portfolio. For a subdomain of a domain you already host, use
+   **Domains → Subdomains**.
+2. Open that site's **File Manager** and go into its `public_html` folder.
+   Delete the placeholder files Hostinger put there (`default.php`,
+   `index.php` and so on).
+3. Upload `portfolio-upload.zip`. Then right-click it, choose **Extract**,
+   and extract it into `public_html` itself, not into a new folder.
+   `index.html`, `.htaccess` and the `assets` folder should end up directly
+   inside `public_html`. Delete the zip afterwards.
+4. **Security → SSL**: make sure SSL is active for the domain. Hostinger
+   usually turns it on by itself, and it can take a few minutes for a new
+   domain.
 
-| Variable | Service | Value |
-|---|---|---|
-| `VITE_API_URL` | frontend | `https://placeholder.onrender.com/api` — real value in step 4 |
-| `CORS_ALLOWED_ORIGINS` | backend | `https://placeholder.onrender.com` — real value in step 4 |
-| `DJANGO_SUPERUSER_USERNAME` | backend | your admin username |
-| `DJANGO_SUPERUSER_EMAIL` | backend | your email |
-| `DJANGO_SUPERUSER_PASSWORD` | backend | a strong password |
+## Check it
 
-The two URLs are a chicken-and-egg: neither service has a hostname until it
-deploys. Placeholders are fine — the first deploy still succeeds, and the site
-shows the bundled fallback project list in the meantime.
+- The home page loads on `https://`, and `http://` redirects to it.
+- Open `https://<your-domain>/projects/retailos` directly in a new tab. It
+  should show the RetailOS page, not an error.
+- Send yourself a test message from the contact form.
+- Paste the link into a WhatsApp chat to see the preview.
 
-**Apply**. First build takes 5–10 minutes (the backend compiles Python wheels).
+## Updating the site later (zip)
 
-## 3. Grab both URLs
+Edit the files under `portfolio-frontend/src/data/`, run `npm run package`
+again, and repeat step 3. Files in `assets/` get new names on every build, so
+visitors never get a stale copy.
 
-From the Render dashboard:
+## Retiring Render
 
-- frontend → `https://portfolio-frontend-XXXX.onrender.com`
-- backend → `https://portfolio-backend-XXXX.onrender.com`
-
-Render appends a random suffix when a name is already taken, so read the actual
-URLs rather than assuming.
-
-## 4. Swap the placeholders
-
-**Backend** service → Environment:
-
-```
-CORS_ALLOWED_ORIGINS = https://portfolio-frontend-XXXX.onrender.com
-```
-
-No trailing slash. Save — it redeploys itself.
-
-**Frontend** service → Environment:
-
-```
-VITE_API_URL = https://portfolio-backend-XXXX.onrender.com/api
-```
-
-Include `/api`, no trailing slash. Save, then **Manual Deploy → Clear build
-cache & deploy**. Vite bakes env vars into the bundle at build time, so a
-rebuild is mandatory — saving the variable alone changes nothing.
-
-## 5. Verify
-
-- `https://<backend>/api/projects/` lists five projects
-- `https://<backend>/admin/` accepts the superuser login
-- Frontend Projects section shows five projects, filters work
-- `https://<frontend>/projects/retail-cognitive-os` loads on a **hard refresh**
-  (that's the `routes` rewrite doing its job)
-- DevTools → Network: API calls hit the backend URL with no CORS errors
-
----
-
-## Free-tier behaviour worth knowing
-
-**The backend sleeps after ~15 minutes idle.** First request after that takes
-30–60s to wake it. The frontend's API timeout is 12s, so a cold visitor sees the
-bundled fallback project list rather than a spinner or an error — which is why
-`src/data/fallbackProjects.js` exists and must stay in sync with the seed
-command. The static site never sleeps, so the page itself is always instant.
-
-To kill cold starts: upgrade the backend to Starter (~$7/mo), or ping
-`/api/projects/` on a schedule.
-
-**Render's free Postgres is time-limited** — check the expiry on the plan page
-when you create it. When it lapses, create a new database, point `DATABASE_URL`
-at it, and redeploy: `build.sh` re-seeds the projects automatically. Only
-contact-form submissions would be lost.
-
-**Uploaded files do not survive a redeploy.** The free disk is ephemeral, so
-anything in `MEDIA_ROOT` — project thumbnails, an uploaded resume — is wiped on
-each deploy. The project cards don't depend on thumbnails. For a downloadable
-resume, commit the PDF under `portfolio-frontend/public/` and link it
-statically, or add S3/Cloudinary storage.
-
----
-
-## Changing project content later
-
-- **Django admin** (`/admin/projects/project/`) for one-off edits. Beware: the
-  next deploy runs `seed_projects`, which overwrites the five seeded rows from
-  code. Projects you *add* in admin are untouched.
-- **`seed_projects.py`** for anything permanent. Edit
-  `portfolio-backend/apps/projects/management/commands/seed_projects.py`, mirror
-  the change into `portfolio-frontend/src/data/fallbackProjects.js`, and push.
-
-Adding GitHub links: a card only renders the GitHub icon when `github_url` is
-set. Right now only SR-VR Virtual Realm has one. Push the other repos and fill
-the URLs into **both** files.
-
----
-
-## Prefer Vercel for the frontend?
-
-Still works. Import the repo at <https://vercel.com/new> with **Root Directory**
-`portfolio-frontend` — `portfolio-frontend/vercel.json` handles the SPA rewrite.
-Set `VITE_API_URL` there instead, add the Vercel URL to the backend's
-`CORS_ALLOWED_ORIGINS`, and delete the `portfolio-frontend` service from
-`render.yaml`. To let Vercel's per-commit preview URLs through CORS, set
-`VERCEL_PROJECT_SLUG` on the backend to your Vercel project name.
+Once the Hostinger site works, delete both Render services (frontend and
+backend) and the Postgres database from the Render dashboard.

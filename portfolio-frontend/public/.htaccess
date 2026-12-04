@@ -1,0 +1,68 @@
+# Hostinger web-server settings for the portfolio. This is not code: it tells
+# the server to use HTTPS, to send every page address to index.html so React
+# can show it, and how long browsers may cache files. Vite copies it into
+# dist/; upload it together with index.html.
+
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Always HTTPS (turn on the free SSL in hPanel first).
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # www.example.com -> example.com, so there is one canonical address.
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+  # Real files (assets, me.jpg, resume.pdf) are served as they are.
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # A missing build asset is a real 404, not the app shell.
+  RewriteRule ^assets/ - [R=404,L]
+
+  # Everything else (/, /projects/retailos, ...) is a React Router page.
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# Never serve dotfiles or stray config files.
+<FilesMatch "(^\.|\.(log|md|env|ini|sh)$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+  # Build files have a content hash in their name, so they can be cached forever.
+  <FilesMatch "\.(js|css|woff2?)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # Images keep their names when replaced, so cache them for a week only.
+  <FilesMatch "\.(jpg|jpeg|png|webp|avif|svg|ico)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+
+  # Re-check these on every visit so updates show up immediately.
+  <FilesMatch "\.(html|pdf|xml|txt|json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript application/json image/svg+xml application/xml
+</IfModule>

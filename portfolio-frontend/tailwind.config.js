@@ -4,36 +4,32 @@ export default {
   theme: {
     extend: {
       colors: {
-        cyber: {
-          // Single accent. Keep purple/pink available but use sparingly.
-          cyan: '#00D9FF',
-          purple: '#7B2FFF',
-          pink: '#FF2D78',
-          // Surfaces
-          dark: '#050510',
-          darker: '#020208',
-          surface: '#0A0A1A',
-          card: '#0D0D20',
-          border: 'rgba(255,255,255,0.06)',
+        // Warm paper background, near-black ink, one spice accent.
+        paper: {
+          DEFAULT: '#F3EEE4', // page
+          tile: '#FBF8F1', // default tile
+          sand: '#EAE3D5', // quieter tile
+          line: '#DED5C4', // hairlines
+        },
+        ink: {
+          DEFAULT: '#1C1A16',
+          soft: '#4A453C',
+          muted: '#6E675A',
+          onDark: '#B9B09F', // secondary text on ink tiles
+        },
+        spice: {
+          DEFAULT: '#C2461A', // tile background, white text passes AA
+          dark: '#A63B15', // accent text on paper
+          tint: '#F6DCCB',
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
-        display: ['Orbitron', 'sans-serif'],
+        sans: ['Geist', 'system-ui', 'sans-serif'],
+        display: ['Fraunces', 'Georgia', 'serif'],
+        mono: ['"Geist Mono"', 'ui-monospace', 'monospace'],
       },
-      animation: {
-        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        float: 'float 6s ease-in-out infinite',
-      },
-      keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-12px)' },
-        },
-      },
-      backdropBlur: {
-        xs: '2px',
+      borderRadius: {
+        tile: '20px',
       },
     },
   },

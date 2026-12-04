@@ -1,156 +1,139 @@
-import { useEffect, useState } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { projectsApi } from '../utils/api'
-import { fallbackProjects } from '../data/fallbackProjects'
-import { GitHubIcon, ExternalIcon } from '../components/common/SocialIcons'
+import { useEffect } from 'react'
+import { useParams, Link } from 'react-router-dom'
+import { projects } from '../data/projects'
+import { GitHubIcon } from '../components/common/SocialIcons'
+import Tile, { Arrow, ArrowUpRight } from '../components/site/Tile'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+
+const hostOf = (url) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')
 
 export default function ProjectDetails() {
   const { id: slug } = useParams()
-  const navigate = useNavigate()
-  const [project, setProject] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [notFound, setNotFound] = useState(false)
+  const index = projects.findIndex((p) => p.slug === slug)
+  const project = projects[index]
 
-  useDocumentTitle(project?.title)
+  useDocumentTitle(project ? project.title : 'Project not found')
 
   useEffect(() => {
-    let cancelled = false
-    projectsApi
-      .getBySlug(slug)
-      .then(({ data }) => !cancelled && setProject(data))
-      .catch(() => {
-        if (cancelled) return
-        const local = fallbackProjects.find((p) => p.slug === slug)
-        if (local) setProject(local)
-        else setNotFound(true)
-      })
-      .finally(() => !cancelled && setLoading(false))
-    return () => { cancelled = true }
+    window.scrollTo(0, 0)
   }, [slug])
 
-  if (loading) {
+  if (!project) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-white/30 font-mono text-sm">Loading project…</div>
-      </div>
+      <main className="page min-h-[60vh] flex flex-col justify-center py-24">
+        <p className="label">404</p>
+        <h1 className="font-display text-5xl tracking-[-0.02em] mt-4">That project isn't on the menu.</h1>
+        <Link to="/#work" className="btn btn-primary mt-8 self-start">See all work</Link>
+      </main>
     )
   }
 
-  if (notFound || !project) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-white/50 font-mono mb-4">Project not found</p>
-          <Link to="/" className="text-cyber-cyan font-mono text-sm hover:underline">
-            ← Back to portfolio
-          </Link>
-        </div>
-      </div>
-    )
-  }
-
-  const accent = project.accent_color || '#00D9FF'
-  const tech = project.tech_stack || []
-  const features = project.features || []
+  const next = projects[(index + 1) % projects.length]
+  const story = (project.long_description || project.description || '').split(/\n\n+/)
   const metrics = project.metrics || []
+  const features = project.features || []
+  const tech = project.tech_stack || []
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="min-h-screen py-28 relative">
-      <div className="section-container relative z-10 max-w-4xl">
-        <button
-          onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-white/45 hover:text-cyber-cyan font-mono text-sm mb-10 transition-colors"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
-            <path d="M19 12H5M12 5l-7 7 7 7" />
-          </svg>
-          Back
-        </button>
+    <main className="page pt-3">
+      <Link to="/#work" className="inline-flex items-center gap-2 text-ink-soft hover:text-ink py-3 mb-3">
+        <Arrow className="w-4 h-4 rotate-180" /> All work
+      </Link>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
-          className="mb-9"
-        >
-          <p className="text-[11px] font-mono tracking-[0.3em] text-cyber-cyan/70 uppercase mb-3">
-            Project
-          </p>
-          <h1 className="font-display text-3xl md:text-4xl font-bold text-white mb-2">{project.title}</h1>
-          {project.subtitle && (
-            <p className="text-base font-mono" style={{ color: accent }}>{project.subtitle}</p>
-          )}
-        </motion.div>
-
-        {metrics.length > 0 && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-            {metrics.map((m) => (
-              <div key={m} className="glass-card rounded-lg p-4 text-center">
-                <div className="font-display text-base font-bold" style={{ color: accent }}>{m}</div>
-              </div>
-            ))}
+      <div className="bento">
+        <Tile tone="paper" className="p-7 sm:p-10 lg:p-12 flex flex-col justify-between gap-10 md:col-span-6 lg:col-span-8">
+          <div>
+            <p className="label">{project.kind}</p>
+            <h1 className="font-display font-medium text-[clamp(2.8rem,6vw,5.5rem)] leading-[1] tracking-[-0.03em] mt-5">
+              {project.title}
+            </h1>
+            <p className="font-display text-[clamp(1.4rem,2.2vw,2rem)] leading-snug text-ink-soft mt-5 max-w-[32ch]">
+              {project.headline}
+            </p>
           </div>
+          {(project.demo_url || project.github_url) && (
+            <div className="flex flex-wrap gap-3">
+              {project.demo_url && (
+                <a href={project.demo_url} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                  Visit {hostOf(project.demo_url)} <ArrowUpRight className="w-4 h-4" />
+                </a>
+              )}
+              {project.github_url && (
+                <a href={project.github_url} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                  <GitHubIcon className="w-4 h-4" /> Source on GitHub
+                </a>
+              )}
+            </div>
+          )}
+        </Tile>
+
+        <Tile tone="ink" delay={0.06} className="p-7 sm:p-10 md:col-span-6 lg:col-span-4">
+          <p className="label">At a glance</p>
+          <p className="text-ink-onDark leading-relaxed mt-4">{project.summary}</p>
+          {metrics.length > 0 && (
+            <ul className="mt-8 divide-y divide-white/10 border-t border-white/10">
+              {metrics.map((m) => (
+                <li key={m} className="py-3 font-display text-xl">{m}</li>
+              ))}
+            </ul>
+          )}
+        </Tile>
+
+        {project.image && (
+          <Tile tone="sand" className="p-3 sm:p-4 md:col-span-6 lg:col-span-12">
+            <img src={project.image} alt={`${project.title} screenshot`} className="w-full h-auto rounded-xl block" />
+          </Tile>
         )}
 
-        <div className="glass-card rounded-xl p-6 mb-5">
-          <h2 className="font-display text-base font-bold text-white mb-3">Overview</h2>
-          <p className="text-white/65 leading-relaxed whitespace-pre-line">
-            {project.long_description || project.description}
-          </p>
-        </div>
+        <Tile tone="paper" className="p-7 sm:p-10 md:col-span-6 lg:col-span-8">
+          <p className="label">The story</p>
+          <div className="mt-6 grid gap-5 text-[17px] leading-relaxed text-ink-soft max-w-[68ch]">
+            {story.map((para) => (
+              <p key={para.slice(0, 40)}>{para}</p>
+            ))}
+          </div>
+        </Tile>
 
-        <div className="grid md:grid-cols-2 gap-5 mb-5">
-          {features.length > 0 && (
-            <div className="glass-card rounded-xl p-6">
-              <h2 className="font-display text-base font-bold text-white mb-3">Features</h2>
-              <ul className="space-y-2">
-                {features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-sm text-white/60">
-                    <span className="w-1 h-1 rounded-full mt-2 flex-shrink-0" style={{ background: accent }} />
-                    {f}
-                  </li>
-                ))}
-              </ul>
+        {tech.length > 0 && (
+          <Tile tone="sand" className="p-7 sm:p-10 md:col-span-6 lg:col-span-4">
+            <p className="label">Built with</p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {tech.map((t) => (
+                <span key={t} className="chip text-ink">{t}</span>
+              ))}
             </div>
-          )}
+          </Tile>
+        )}
 
-          {tech.length > 0 && (
-            <div className="glass-card rounded-xl p-6">
-              <h2 className="font-display text-base font-bold text-white mb-3">Tech Stack</h2>
-              <div className="flex flex-wrap gap-1.5">
-                {tech.map((t) => (
-                  <span key={t} className="tag">{t}</span>
-                ))}
-              </div>
+        {features.length > 0 && (
+          <Tile tone="paper" className="p-7 sm:p-10 md:col-span-6 lg:col-span-12">
+            <p className="label">What's inside</p>
+            <ul className="mt-6 grid md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-4">
+              {features.map((f) => (
+                <li key={f} className="flex gap-3 text-ink-soft leading-relaxed">
+                  <span className="mt-[9px] w-1.5 h-1.5 rounded-full bg-spice shrink-0" aria-hidden="true" />
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </Tile>
+        )}
+
+        {next && next.slug !== project.slug && (
+          <Tile
+            to={`/projects/${next.slug}`}
+            tone="ink"
+            className="group p-7 sm:p-10 flex flex-col md:flex-row md:items-end justify-between gap-6 md:col-span-6 lg:col-span-12"
+          >
+            <div>
+              <p className="label">Next project</p>
+              <p className="font-display text-3xl md:text-4xl mt-3">{next.title}</p>
+              <p className="text-ink-onDark mt-2">{next.headline}</p>
             </div>
-          )}
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          {project.github_url && (
-            <a
-              href={project.github_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 border border-white/15 rounded-md font-mono text-xs tracking-[0.15em] uppercase text-white/65 hover:text-white hover:border-white/30 transition-colors"
-            >
-              <GitHubIcon className="w-4 h-4" /> View GitHub
-            </a>
-          )}
-          {project.demo_url && (
-            <a
-              href={project.demo_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md font-mono text-xs tracking-[0.15em] uppercase bg-cyber-cyan text-cyber-dark hover:bg-cyber-cyan/90 transition-colors"
-            >
-              <ExternalIcon className="w-4 h-4" /> Live Demo
-            </a>
-          )}
-        </div>
+            <Arrow className="w-8 h-8 transition-transform group-hover:translate-x-1.5" />
+          </Tile>
+        )}
       </div>
-    </motion.div>
+    </main>
   )
 }

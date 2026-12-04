@@ -1,8 +1,33 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Link } from 'react-scroll'
+import { Link as ScrollLink } from 'react-scroll'
+import { Link as RouterLink, useLocation } from 'react-router-dom'
 import { profile } from '../../data/profile'
 import useStore from '../../store/useStore'
+
+function SectionLink({ onHome, to, onSetActive, onClick, className, children }) {
+  if (!onHome) {
+    return (
+      <RouterLink to={{ pathname: '/', hash: to }} onClick={onClick} className={className}>
+        {children}
+      </RouterLink>
+    )
+  }
+  return (
+    <ScrollLink
+      to={to}
+      spy
+      smooth
+      offset={-80}
+      duration={700}
+      onSetActive={onSetActive}
+      onClick={onClick}
+      className={className}
+    >
+      {children}
+    </ScrollLink>
+  )
+}
 
 const NAV_ITEMS = [
   { label: 'About', to: 'about' },
@@ -15,7 +40,10 @@ const NAV_ITEMS = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const { setTerminalOpen, setAiOpen, activeSection } = useStore()
+  const { activeSection, setActiveSection } = useStore()
+  // Section links scroll in place on the home page; from a project page they
+  // route to /#section and HomePage scrolls to the hash once it mounts.
+  const onHome = useLocation().pathname === '/'
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50)
@@ -55,13 +83,11 @@ export default function Navbar() {
 
           <nav className="hidden md:flex items-center gap-1">
             {NAV_ITEMS.map((item) => (
-              <Link
+              <SectionLink
                 key={item.to}
                 to={item.to}
-                spy
-                smooth
-                offset={-80}
-                duration={700}
+                onHome={onHome}
+                onSetActive={() => setActiveSection(item.to)}
                 className="relative px-4 py-2 cursor-pointer group"
               >
                 <span
@@ -71,30 +97,17 @@ export default function Navbar() {
                 >
                   {item.label}
                 </span>
-                {activeSection === item.to && (
+                {onHome && activeSection === item.to && (
                   <motion.div
                     layoutId="nav-indicator"
                     className="absolute bottom-0 left-3 right-3 h-px bg-cyber-cyan"
                   />
                 )}
-              </Link>
+              </SectionLink>
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setTerminalOpen(true)}
-              className="hidden md:flex items-center gap-2 px-3 py-1.5 border border-white/10 hover:border-cyber-cyan/40 rounded text-white/50 hover:text-cyber-cyan text-xs font-mono tracking-[0.15em] transition-colors"
-            >
-              <span className="text-cyber-cyan">_</span> TERMINAL
-            </button>
-            <button
-              onClick={() => setAiOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono tracking-[0.15em] text-cyber-cyan border border-cyber-cyan/30 hover:border-cyber-cyan/60 hover:bg-cyber-cyan/5 transition-colors"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-cyber-cyan animate-pulse" />
-              AI
-            </button>
+          <div className="flex items-center gap-2 md:hidden">
             <button
               className="md:hidden w-8 h-8 flex flex-col items-center justify-center gap-1.5"
               onClick={() => setMobileOpen(!mobileOpen)}
@@ -132,34 +145,18 @@ export default function Navbar() {
           >
             <div className="section-container py-4 flex flex-col gap-1">
               {NAV_ITEMS.map((item, i) => (
-                <Link
+                <SectionLink
                   key={item.to}
                   to={item.to}
-                  spy
-                  smooth
-                  offset={-80}
-                  duration={700}
+                  onHome={onHome}
+                  onSetActive={() => setActiveSection(item.to)}
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center gap-3 py-3 px-2 cursor-pointer border-b border-white/5"
                 >
                   <span className="text-cyber-cyan/40 font-mono text-xs">{String(i + 1).padStart(2, '0')}</span>
                   <span className="text-sm font-mono tracking-[0.2em] text-white/65 uppercase">{item.label}</span>
-                </Link>
+                </SectionLink>
               ))}
-              <div className="flex gap-2 mt-3">
-                <button
-                  onClick={() => { setTerminalOpen(true); setMobileOpen(false) }}
-                  className="flex-1 py-2 border border-white/10 rounded text-xs font-mono text-white/50"
-                >
-                  TERMINAL
-                </button>
-                <button
-                  onClick={() => { setAiOpen(true); setMobileOpen(false) }}
-                  className="flex-1 py-2 rounded text-xs font-mono text-cyber-cyan border border-cyber-cyan/30 bg-cyber-cyan/5"
-                >
-                  AI
-                </button>
-              </div>
             </div>
           </motion.div>
         )}
